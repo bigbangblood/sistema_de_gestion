@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Nueva solicitud</title>
+    
+</head>
+<body>
+
+    <h1>Nueva solicitud</h1>
+    <a href="{% url 'crear_solicitud' %}">Nueva solicitud</a>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ formulario.as_p }}
+
+        <button type="submit">Guardar solicitud</button>
+    </form>
+
+    <a href="{% url 'listar_solicitudes' %}">Volver</a>
+
+</body>
+</html>

@@ -37,7 +37,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'app_sistema',
+    'app_sistema'
 ]
 
 MIDDLEWARE = [
@@ -76,7 +76,7 @@ WSGI_APPLICATION = 'sistema.wsgi.application'
 DATABASES = {
     "default": {
         "ENGINE": "mssql",
-        "NAME": "libreria",
+        "NAME": "sistema_de_gestion_BD",
         "USER": "sa",
         "PASSWORD": "123456",
         "HOST": "localhost",  # o "localhost" / IP del servidor

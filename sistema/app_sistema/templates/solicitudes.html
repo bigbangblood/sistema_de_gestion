@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Sistema de gestión</title>
+</head>
+<body>
+
+    <h1>Solicitudes internas</h1>
+    <a href="{% url 'crear_solicitud' %}">Nueva solicitud</a>
+
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Solicitante</th>
+                <th>Descripción</th>
+                <th>Categoría</th>
+                <th>Fecha</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for solicitud in solicitudes %}
+            <tr>
+                <td>{{ solicitud.solicitante }}</td>
+                <td>{{ solicitud.descripcion }}</td>
+                <td>{{ solicitud.categoria }}</td>
+                <td>{{ solicitud.fecha }}</td>
+                <td>{{ solicitud.get_estado_display }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5">No hay solicitudes registradas.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</body>
+</html>
