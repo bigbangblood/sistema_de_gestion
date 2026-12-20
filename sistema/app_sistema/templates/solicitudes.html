@@ -1,71 +1,82 @@
-<!DOCTYPE html>
-<html lang="es">
+{% extends 'base.html' %}
+{% block titulo %}Solicitudes internas | Sistema de gestión{% endblock %}
+{% block contenido %}
+<section class="encabezado-pagina">
+    <div>
+        <h1>Solicitudes internas</h1>
+        <p>Consulta y gestiona las solicitudes de la organización.</p>
+    </div>
+    <a class="boton boton-primario" href="{% url 'crear_solicitud' %}">+ Nueva solicitud</a>
+</section>
 
-<head>
-    <meta charset="UTF-8">
-    <title>Sistema de gestión</title>
-</head>
-
-<body>
-
-    <h1>Solicitudes internas</h1>
-    <a href="{% url 'crear_solicitud' %}">Nueva solicitud</a>
-
-    <form method="GET">
-
-
-        <input type="text" name="busqueda" placeholder="Buscar por solicitante" value="{{ busqueda }}">
-        <select name="estado">
-            <option value="">Todos los estados</option>
-
-            {% for valor, nombre in estados %}
-                {% if estado == valor %}
-                    <option value="{{ valor }}" selected>{{ nombre }}</option>
-                {% else %}
-                    <option value="{{ valor }}">{{ nombre }}</option>
-                {% endif %}
-            {% endfor %}
-        </select>
-        <button type="submit">Buscar</button>
-
-        <a href="{% url 'listar_solicitudes' %}">Limpiar</a>
+<section class="panel">
+    <form class="filtros" method="GET" role="search">
+        <div class="campo campo-busqueda">
+            <label for="busqueda">Solicitante</label>
+            <input id="busqueda" type="search" name="busqueda" placeholder="Buscar por nombre" value="{{ busqueda }}">
+        </div>
+        <div class="campo campo-estado">
+            <label for="estado">Estado</label>
+            <select id="estado" name="estado">
+                <option value="">Todos los estados</option>
+                {% for valor, nombre in estados %}
+                    {% if estado == valor %}
+                        <option value="{{ valor }}" selected>{{ nombre }}</option>
+                    {% else %}
+                        <option value="{{ valor }}">{{ nombre }}</option>
+                    {% endif %}
+                {% endfor %}
+            </select>
+        </div>
+        <div class="acciones-filtro">
+            <button class="boton boton-primario" type="submit">Buscar</button>
+            <a class="boton boton-secundario" href="{% url 'listar_solicitudes' %}">Limpiar</a>
+        </div>
     </form>
-
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Solicitante</th>
-                <th>Descripción</th>
-                <th>Categoría</th>
-                <th>Fecha</th>
-                <th>Estado</th>
-                <th>Acciones</th>
-
-            </tr>
-        </thead>
-
-        <tbody>
-            {% for solicitud in solicitudes %}
-            <tr>
-                <td>{{ solicitud.solicitante }}</td>
-                <td>{{ solicitud.descripcion }}</td>
-                <td>{{ solicitud.categoria }}</td>
-                <td>{{ solicitud.fecha }}</td>
-                <td>{{ solicitud.get_estado_display }}</td>
-
-                <td>
-                    <a href="{% url 'editar_solicitud' solicitud.id %}">Editar</a>
-                    <a href="{% url 'eliminar_solicitud' solicitud.id %}">Eliminar</a>
-                </td>
-            </tr>
-            {% empty %}
-            <tr>
-                <td colspan="6">No hay solicitudes registradas.</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-
-</body>
-
-</html>
+    <div class="encabezado-tabla">
+        <h2>Listado de solicitudes</h2>
+        <span>{{ solicitudes|length }} resultado{{ solicitudes|length|pluralize }}</span>
+    </div>
+    <div class="tabla-contenedor">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">Solicitante</th>
+                    <th scope="col">Descripción</th>
+                    <th scope="col">Categoría</th>
+                    <th scope="col">Fecha</th>
+                    <th scope="col">Estado</th>
+                    <th scope="col">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for solicitud in solicitudes %}
+                <tr>
+                    <td class="solicitante" data-etiqueta="Solicitante">{{ solicitud.solicitante }}</td>
+                    <td class="descripcion" data-etiqueta="Descripción">{{ solicitud.descripcion }}</td>
+                    <td data-etiqueta="Categoría">{{ solicitud.categoria }}</td>
+                    <td class="fecha" data-etiqueta="Fecha"><div>{{ solicitud.fecha|date:'d/m/Y' }}<span>{{ solicitud.fecha|time:'H:i' }}</span></div></td>
+                    <td data-etiqueta="Estado"><span class="estado estado-{{ solicitud.estado }}">{{ solicitud.get_estado_display }}</span></td>
+                    <td data-etiqueta="Acciones">
+                        <div class="acciones-tabla">
+                            <a href="{% url 'editar_solicitud' solicitud.id %}">Editar</a>
+                            <a class="accion-eliminar" href="{% url 'eliminar_solicitud' solicitud.id %}">Eliminar</a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="sin-resultados">
+                        {% if busqueda or estado %}
+                            No se encontraron solicitudes con los filtros seleccionados.
+                        {% else %}
+                            No hay solicitudes registradas.
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

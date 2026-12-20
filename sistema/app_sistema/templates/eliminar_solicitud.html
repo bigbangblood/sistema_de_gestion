@@ -1,22 +1,19 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <title>Eliminar solicitud</title>
-</head>
-<body>
-
-    <h1>Eliminar solicitud</h1>
-
-    <p>¿Deseas eliminar la solicitud de {{ solicitud.solicitante }}?</p>
-
-    <form method="POST">
-        {% csrf_token %}
-
-        <button type="submit">Confirmar eliminación</button>
-    </form>
-
-    <a href="{% url 'listar_solicitudes' %}">Cancelar</a>
-
-</body>
-</html>
+{% extends 'base.html' %}
+{% block titulo %}Eliminar solicitud | Sistema de gestión{% endblock %}
+{% block contenido %}
+<section class="formulario-pagina confirmacion-pagina">
+    <a class="volver" href="{% url 'listar_solicitudes' %}">← Volver al listado</a>
+    <div class="panel formulario confirmacion">
+        <span class="icono-alerta" aria-hidden="true">!</span>
+        <h1>Eliminar solicitud</h1>
+        <p>¿Deseas eliminar la solicitud de <strong>{{ solicitud.solicitante }}</strong>? Esta acción es permanente.</p>
+        <form method="POST">
+            {% csrf_token %}
+            <div class="acciones-formulario">
+                <a class="boton boton-secundario" href="{% url 'listar_solicitudes' %}">Cancelar</a>
+                <button class="boton boton-peligro" type="submit">Confirmar eliminación</button>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

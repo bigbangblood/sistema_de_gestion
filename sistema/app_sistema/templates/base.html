@@ -1,0 +1,21 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block titulo %}Sistema de gestión{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/estilos.css' %}">
+</head>
+<body>
+    <header class="barra-superior">
+        <nav class="contenedor navegacion" aria-label="Navegación principal">
+            <a class="marca" href="{% url 'listar_solicitudes' %}"><span class="marca-icono" aria-hidden="true">SG</span> Sistema de gestión</a>
+            <a class="enlace-nav" href="{% url 'listar_solicitudes' %}">Solicitudes</a>
+        </nav>
+    </header>
+    <main class="contenedor contenido">
+        {% block contenido %}{% endblock %}
+    </main>
+</body>
+</html>

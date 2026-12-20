@@ -10,17 +10,33 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import json
+import os
 from pathlib import Path
+
+from django.core.management.utils import get_random_secret_key
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Configuración local opcional, excluida del repositorio.
+LOCAL_SETTINGS_FILE = BASE_DIR.parent / "settings.local.json"
+LOCAL_SETTINGS = (
+    json.loads(LOCAL_SETTINGS_FILE.read_text(encoding="utf-8"))
+    if LOCAL_SETTINGS_FILE.exists()
+    else {}
+)
+
+
+def config(name, default=""):
+    return os.environ.get(name, LOCAL_SETTINGS.get(name, default))
 
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-!lc87k=1fucx0-yhpn492v&9m+d#ct$-cu27&xs_$e%l5fq6@p'
+SECRET_KEY = config("DJANGO_SECRET_KEY") or get_random_secret_key()
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
@@ -76,13 +92,13 @@ WSGI_APPLICATION = 'sistema.wsgi.application'
 DATABASES = {
     "default": {
         "ENGINE": "mssql",
-        "NAME": "sistema_de_gestion_BD",
-        "USER": "sa",
-        "PASSWORD": "123456",
-        "HOST": "localhost",  # o "localhost" / IP del servidor
-        "PORT": "1433",  # normalmente vacío si usas instancia con nombre, o "1433"
+        "NAME": config("DB_NAME", "sistema_de_gestion_BD"),
+        "USER": config("DB_USER"),
+        "PASSWORD": config("DB_PASSWORD"),
+        "HOST": config("DB_HOST", "localhost"),
+        "PORT": config("DB_PORT", "1433"),
         "OPTIONS": {
-            "driver": "ODBC Driver 17 for SQL Server",
+            "driver": config("DB_DRIVER", "ODBC Driver 17 for SQL Server"),
         },
     }
 }

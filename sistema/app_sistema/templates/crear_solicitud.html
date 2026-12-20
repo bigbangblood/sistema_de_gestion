@@ -1,24 +1,21 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <title>Nueva solicitud</title>
-    
-</head>
-<body>
-
-    <h1>Nueva solicitud</h1>
-    <a href="{% url 'crear_solicitud' %}">Nueva solicitud</a>
-
-    <form method="POST">
+{% extends 'base.html' %}
+{% block titulo %}Nueva solicitud | Sistema de gestión{% endblock %}
+{% block contenido %}
+<section class="formulario-pagina">
+    <a class="volver" href="{% url 'listar_solicitudes' %}">← Volver al listado</a>
+    <div class="encabezado-pagina">
+        <div>
+            <h1>Nueva solicitud</h1>
+            <p>Completa los datos para registrar una solicitud interna.</p>
+        </div>
+    </div>
+    <form class="panel formulario" method="POST">
         {% csrf_token %}
-
         {{ formulario.as_p }}
-
-        <button type="submit">Guardar solicitud</button>
+        <div class="acciones-formulario">
+            <a class="boton boton-secundario" href="{% url 'listar_solicitudes' %}">Cancelar</a>
+            <button class="boton boton-primario" type="submit">Guardar solicitud</button>
+        </div>
     </form>
-
-    <a href="{% url 'listar_solicitudes' %}">Volver</a>
-
-</body>
-</html>
+</section>
+{% endblock %}
