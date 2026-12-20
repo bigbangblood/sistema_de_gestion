@@ -2,15 +2,22 @@
 {% block titulo %}Eliminar solicitud | Sistema de gestión{% endblock %}
 {% block contenido %}
 <section class="formulario-pagina confirmacion-pagina">
-    <a class="volver" href="{% url 'listar_solicitudes' %}">← Volver al listado</a>
+    <a class="volver" href="{{ url_listado }}">← Volver al listado</a>
     <div class="panel formulario confirmacion">
         <span class="icono-alerta" aria-hidden="true">!</span>
         <h1>Eliminar solicitud</h1>
         <p>¿Deseas eliminar la solicitud de <strong>{{ solicitud.solicitante }}</strong>? Esta acción es permanente.</p>
+        <dl class="detalle-confirmacion">
+            <div><dt>Número de solicitud</dt><dd>#{{ solicitud.id }}</dd></div>
+            <div><dt>Categoría</dt><dd>{{ solicitud.categoria }}</dd></div>
+            <div><dt>Fecha de registro</dt><dd>{{ solicitud.fecha|date:'d/m/Y H:i' }}</dd></div>
+            <div><dt>Estado</dt><dd><span class="estado estado-{{ solicitud.estado }}">{{ solicitud.get_estado_display }}</span></dd></div>
+            <div><dt>Descripción</dt><dd>{{ solicitud.descripcion }}</dd></div>
+        </dl>
         <form method="POST">
             {% csrf_token %}
             <div class="acciones-formulario">
-                <a class="boton boton-secundario" href="{% url 'listar_solicitudes' %}">Cancelar</a>
+                <a class="boton boton-secundario" href="{{ url_listado }}">Cancelar</a>
                 <button class="boton boton-peligro" type="submit">Confirmar eliminación</button>
             </div>
         </form>

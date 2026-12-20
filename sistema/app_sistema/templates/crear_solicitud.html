@@ -2,7 +2,7 @@
 {% block titulo %}Nueva solicitud | Sistema de gestión{% endblock %}
 {% block contenido %}
 <section class="formulario-pagina">
-    <a class="volver" href="{% url 'listar_solicitudes' %}">← Volver al listado</a>
+    <a class="volver" href="{{ url_listado }}">← Volver al listado</a>
     <div class="encabezado-pagina">
         <div>
             <h1>Nueva solicitud</h1>
@@ -11,9 +11,9 @@
     </div>
     <form class="panel formulario" method="POST">
         {% csrf_token %}
-        {{ formulario.as_p }}
+        {% include 'solicitud_campos.html' %}
         <div class="acciones-formulario">
-            <a class="boton boton-secundario" href="{% url 'listar_solicitudes' %}">Cancelar</a>
+            <a class="boton boton-secundario" href="{{ url_listado }}">Cancelar</a>
             <button class="boton boton-primario" type="submit">Guardar solicitud</button>
         </div>
     </form>

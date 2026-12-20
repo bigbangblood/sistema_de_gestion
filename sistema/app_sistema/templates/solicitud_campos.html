@@ -1,0 +1,46 @@
+{% if formulario.errors %}
+<div class="mensaje mensaje-error" role="alert">Revisa los campos señalados antes de guardar la solicitud.</div>
+{% endif %}
+{{ formulario.non_field_errors }}
+
+<div class="datos-solicitud">
+    <div class="campo-formulario">
+        {{ formulario.solicitante.as_field_group }}
+    </div>
+    <div class="campo-formulario">
+        {{ formulario.categoria.as_field_group }}
+    </div>
+    <div class="campo-formulario campo-descripcion">
+        {{ formulario.descripcion.as_field_group }}
+    </div>
+</div>
+
+<div class="estado-formulario">
+    <span class="etiqueta-estado">{% if formulario.instance.pk %}Estado actual{% else %}Estado inicial{% endif %}</span>
+    <span class="estado estado-{{ formulario.instance.estado }}">{{ formulario.instance.get_estado_display }}</span>
+</div>
+
+<fieldset class="grupo-fechas">
+    <legend>Fechas y plazos</legend>
+    <div class="campos-fechas">
+        <div>
+            {{ formulario.fecha_estimada_atencion.as_field_group }}
+        </div>
+        <div>
+            {{ formulario.fecha_estimada_solucion.as_field_group }}
+        </div>
+    </div>
+    <p class="ayuda-fechas">La fecha estimada de solución debe ser igual o posterior a la de atención.</p>
+    {% if formulario.instance.pk %}
+    <div class="fecha-cierre-formulario">
+        <span class="etiqueta-estado">Fecha de cierre</span>
+        {% if formulario.instance.fecha_cierre %}
+            {{ formulario.instance.fecha_cierre|date:'d/m/Y H:i' }}
+        {% elif formulario.instance.estado == 'finalizada' %}
+            Sin registro
+        {% else %}
+            Sin cerrar
+        {% endif %}
+    </div>
+    {% endif %}
+</fieldset>

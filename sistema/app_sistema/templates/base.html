@@ -5,7 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block titulo %}Sistema de gestión{% endblock %}</title>
-    <link rel="stylesheet" href="{% static 'css/estilos.css' %}">
+    <link rel="stylesheet" href="{% static 'css/estilos.css' %}?v=5">
+    <script src="{% static 'js/solicitudes.js' %}?v=4" defer></script>
 </head>
 <body>
     <header class="barra-superior">
@@ -14,6 +15,14 @@
             <a class="enlace-nav" href="{% url 'listar_solicitudes' %}">Solicitudes</a>
         </nav>
     </header>
+    <div id="notificaciones" class="notificaciones" aria-live="polite">
+        {% for message in messages %}
+            <div class="notificacion notificacion-{{ message.tags }}">
+                <span>{{ message }}</span>
+                <button type="button" class="cerrar-notificacion" aria-label="Cerrar notificación">×</button>
+            </div>
+        {% endfor %}
+    </div>
     <main class="contenedor contenido">
         {% block contenido %}{% endblock %}
     </main>

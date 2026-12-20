@@ -1,15 +1,16 @@
 {% extends 'base.html' %}
 {% block titulo %}Solicitudes internas | Sistema de gestión{% endblock %}
 {% block contenido %}
+{% if request.GET %}{% querystring as consulta %}{% endif %}
 <section class="encabezado-pagina">
     <div>
         <h1>Solicitudes internas</h1>
         <p>Consulta y gestiona las solicitudes de la organización.</p>
     </div>
-    <a class="boton boton-primario" href="{% url 'crear_solicitud' %}">+ Nueva solicitud</a>
+    <a class="boton boton-primario" href="{% url 'crear_solicitud' %}{{ consulta }}">+ Nueva solicitud</a>
 </section>
 
-<section class="panel">
+<section class="panel" id="panel-solicitudes">
     <form class="filtros" method="GET" role="search">
         <div class="campo campo-busqueda">
             <label for="busqueda">Solicitante</label>
@@ -34,8 +35,19 @@
         </div>
     </form>
     <div class="encabezado-tabla">
-        <h2>Listado de solicitudes</h2>
-        <span>{{ solicitudes|length }} resultado{{ solicitudes|length|pluralize }}</span>
+        <div class="titulo-listado">
+            <h2 tabindex="-1">Listado de solicitudes</h2>
+            <span class="resumen-paginacion">
+                {% if pagina.has_other_pages %}
+                    Mostrando {{ pagina.start_index }}{% if pagina.start_index != pagina.end_index %}–{{ pagina.end_index }}{% endif %} de {{ pagina.paginator.count }} solicitudes
+                {% else %}
+                    {{ pagina.paginator.count }} resultado{{ pagina.paginator.count|pluralize }}
+                {% endif %}
+            </span>
+        </div>
+        {% if pagina.has_other_pages %}
+            {% include 'paginacion.html' with posicion='superior' %}
+        {% endif %}
     </div>
     <div class="tabla-contenedor">
         <table>
@@ -44,33 +56,84 @@
                     <th scope="col">Solicitante</th>
                     <th scope="col">Descripción</th>
                     <th scope="col">Categoría</th>
-                    <th scope="col">Fecha</th>
+                    <th scope="col">Registro</th>
+                    <th scope="col">Plazos y cierre</th>
                     <th scope="col">Estado</th>
+                    <th scope="col">ANS solución</th>
                     <th scope="col">Acciones</th>
                 </tr>
             </thead>
             <tbody>
-                {% for solicitud in solicitudes %}
-                <tr>
+                {% for solicitud in pagina %}
+                <tr id="solicitud-{{ solicitud.id }}">
                     <td class="solicitante" data-etiqueta="Solicitante">{{ solicitud.solicitante }}</td>
                     <td class="descripcion" data-etiqueta="Descripción">{{ solicitud.descripcion }}</td>
                     <td data-etiqueta="Categoría">{{ solicitud.categoria }}</td>
-                    <td class="fecha" data-etiqueta="Fecha"><div>{{ solicitud.fecha|date:'d/m/Y' }}<span>{{ solicitud.fecha|time:'H:i' }}</span></div></td>
+                    <td class="fecha" data-etiqueta="Registro"><div>{{ solicitud.fecha|date:'d/m/Y' }}<span>{{ solicitud.fecha|time:'H:i' }}</span></div></td>
+                    <td data-etiqueta="Plazos y cierre">
+                        <dl class="fechas-ans">
+                            <div>
+                                <dt>Atención estimada</dt>
+                                <dd{% if not solicitud.fecha_estimada_atencion %} class="fecha-sin-dato"{% endif %}>{{ solicitud.fecha_estimada_atencion|date:'d/m/Y H:i'|default:'Sin asignar' }}</dd>
+                            </div>
+                            <div>
+                                <dt>Solución estimada</dt>
+                                <dd{% if not solicitud.fecha_estimada_solucion %} class="fecha-sin-dato"{% endif %}>{{ solicitud.fecha_estimada_solucion|date:'d/m/Y H:i'|default:'Sin asignar' }}</dd>
+                            </div>
+                            <div>
+                                <dt>Cierre</dt>
+                                <dd{% if not solicitud.fecha_cierre %} class="fecha-sin-dato"{% endif %}>
+                                    {% if solicitud.fecha_cierre %}
+                                        {{ solicitud.fecha_cierre|date:'d/m/Y H:i' }}
+                                    {% elif solicitud.estado == 'finalizada' %}
+                                        Sin registro
+                                    {% else %}
+                                        Sin cerrar
+                                    {% endif %}
+                                </dd>
+                            </div>
+                        </dl>
+                    </td>
                     <td data-etiqueta="Estado"><span class="estado estado-{{ solicitud.estado }}">{{ solicitud.get_estado_display }}</span></td>
+                    <td data-etiqueta="ANS solución">
+                        {% with resultado=solicitud.resultado_ans %}
+                        <span class="estado ans-{{ resultado|slugify }}">{{ resultado }}</span>
+                        {% endwith %}
+                    </td>
                     <td data-etiqueta="Acciones">
                         <div class="acciones-tabla">
-                            <a href="{% url 'editar_solicitud' solicitud.id %}">Editar</a>
-                            <a class="accion-eliminar" href="{% url 'eliminar_solicitud' solicitud.id %}">Eliminar</a>
+                            {% if solicitud.estado == 'pendiente' %}
+                            <form method="POST" data-seguimiento action="{% url 'cambiar_estado' solicitud.id 'iniciar' %}{{ consulta }}">
+                                {% csrf_token %}
+                                <button type="submit" class="boton boton-primario boton-seguimiento">Iniciar</button>
+                            </form>
+                            {% elif solicitud.estado == 'en_proceso' %}
+                            <form method="POST" data-seguimiento action="{% url 'cambiar_estado' solicitud.id 'finalizar' %}{{ consulta }}">
+                                {% csrf_token %}
+                                <button type="submit" class="boton boton-finalizar boton-seguimiento">Finalizar</button>
+                            </form>
+                            {% elif solicitud.estado == 'finalizada' %}
+                            <form method="POST" data-seguimiento action="{% url 'cambiar_estado' solicitud.id 'reabrir' %}{{ consulta }}">
+                                {% csrf_token %}
+                                <button type="submit" class="boton boton-secundario boton-seguimiento">Reabrir</button>
+                            </form>
+                            {% endif %}
+                            <div class="acciones-secundarias">
+                                <a href="{% url 'editar_solicitud' solicitud.id %}{{ consulta }}">Editar</a>
+                                <a class="accion-eliminar" href="{% url 'eliminar_solicitud' solicitud.id %}{{ consulta }}">Eliminar</a>
+                            </div>
                         </div>
                     </td>
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="6" class="sin-resultados">
+                    <td colspan="8" class="sin-resultados">
                         {% if busqueda or estado %}
-                            No se encontraron solicitudes con los filtros seleccionados.
+                            <p>No se encontraron solicitudes con los filtros seleccionados.</p>
+                            <a class="boton boton-secundario" href="{% url 'listar_solicitudes' %}">Limpiar filtros</a>
                         {% else %}
-                            No hay solicitudes registradas.
+                            <p>No hay solicitudes registradas.</p>
+                            <a class="boton boton-primario" href="{% url 'crear_solicitud' %}">Crear primera solicitud</a>
                         {% endif %}
                     </td>
                 </tr>
@@ -78,5 +141,10 @@
             </tbody>
         </table>
     </div>
+    {% if pagina.has_other_pages %}
+    <div class="paginacion-pie">
+        {% include 'paginacion.html' with posicion='inferior' %}
+    </div>
+    {% endif %}
 </section>
 {% endblock %}

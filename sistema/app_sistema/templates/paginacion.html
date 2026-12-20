@@ -1,0 +1,15 @@
+<nav class="paginacion" aria-label="Paginación {{ posicion }} de solicitudes">
+    <div class="controles-paginacion">
+        {% if pagina.has_previous %}
+            <a class="boton boton-secundario" href="{% querystring pagina=pagina.previous_page_number %}">Anterior</a>
+        {% else %}
+            <span class="boton boton-secundario pagina-deshabilitada" aria-disabled="true">Anterior</span>
+        {% endif %}
+        <span class="numero-pagina" aria-current="page">Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+        {% if pagina.has_next %}
+            <a class="boton boton-secundario" href="{% querystring pagina=pagina.next_page_number %}">Siguiente</a>
+        {% else %}
+            <span class="boton boton-secundario pagina-deshabilitada" aria-disabled="true">Siguiente</span>
+        {% endif %}
+    </div>
+</nav>
