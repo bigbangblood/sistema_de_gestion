@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Editar solicitud</title>
+</head>
+<body>
+
+    <h1>Editar solicitud</h1>
+
+    <form method="POST">
+        {% csrf_token %}
+        {{ formulario.as_p }}
+
+        <button type="submit">Guardar cambios</button>
+    </form>
+
+    <a href="{% url 'listar_solicitudes' %}">Volver</a>
+
+</body>
+</html>
